@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="SKS92 — private builds, signed loaders, lifetime updates. Monero only.">
+<title>SKS92</title>
+<style>
+:root{--b:#000;--w:#fff;--g:#5f5f5f;--l:#e4e4e4;--r:4px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0 auto;padding:0 18px 50px;max-width:1240px;background:var(--w);color:var(--b);font:14px/1.55 Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;text-transform:uppercase;letter-spacing:-.5px}
+h1{font-size:clamp(26px,5vw,44px);line-height:.95;text-wrap:balance}
+h2{font-size:15px;letter-spacing:1px;border-bottom:2px solid var(--b);padding-bottom:6px;margin:30px 0 14px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2 small{font-size:11px;letter-spacing:1.5px;color:var(--g);font-weight:400;margin-left:auto}
+p{margin:8px 0;max-width:65ch}
+small{color:var(--g)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button{font:inherit;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;background:var(--b);color:var(--w);border:2px solid var(--b);border-radius:var(--r);padding:8px 12px;min-height:38px;cursor:pointer;touch-manipulation;transition:background .14s ease-out,color .14s ease-out,transform .14s ease-out}
+button:hover{background:var(--w);color:var(--b)}
+button:active{transform:scale(.97)}
+button.ghost{background:var(--w);color:var(--b)}
+button.ghost:hover{background:var(--b);color:var(--w)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+button.linky{background:none;border:0;padding:4px;min-height:0;color:var(--g);text-decoration:underline;text-underline-offset:3px}
+button.linky:hover{background:none;color:var(--b)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+input,select{font:inherit;font-size:16px;border:2px solid var(--b);border-radius:var(--r);padding:8px;width:100%;margin:4px 0;background:var(--w);color:var(--b)}
+@media(min-width:640px){input,select{font-size:13px}}
+.hide{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.top{display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--b);padding:11px 0;position:sticky;top:0;background:var(--w);z-index:20;flex-wrap:wrap}
+.logo{font-weight:700;text-transform:uppercase;letter-spacing:2px;font-size:14px;color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.logo i{font-style:normal;background:var(--b);color:var(--w);padding:1px 5px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--b);display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.chip{margin-left:auto;border:2px solid var(--b);border-radius:var(--r);padding:5px 9px;font-weight:700;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip small{display:block;font-size:9px;font-weight:400;letter-spacing:1px;color:var(--g);text-align:right}
+.burger{display:none;background:var(--w);color:var(--b);padding:6px 9px;min-height:34px}
+.nav{display:flex;gap:16px;margin-left:14px;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700}
+.nav a{color:var(--g);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
+.nav a:hover{color:var(--b);border-color:var(--b)}
+@media(max-width:700px){.burger{display:block;order:3}.nav{display:none;order:4;width:100%;margin:0 0 4px;flex-wrap:wrap;gap:6px 16px;border-top:1px solid var(--l);padding-top:10px}.nav.open{display:flex}}
+.layout{display:block}
+@media(min-width:900px){.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:34px;align-items:start}}
+.hero{padding:30px 0 22px;border-bottom:2px solid var(--b)}
+.hero p{color:var(--g);margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--b);border-radius:var(--r);margin-top:18px;overflow:hidden}
+.stats div{padding:9px 11px;border-right:2px solid var(--b)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.stats span{font-size:9px;text-transform:uppercase;letter-spacing:1.2px;color:var(--g)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:14px;margin-top:4px}
+.card{border:2px solid var(--b);border-radius:var(--r);padding:13px;display:flex;flex-direction:column;box-shadow:4px 4px 0 var(--b);transition:transform .12s ease-out,box-shadow .12s ease-out;background:var(--w)}
+.card:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--b)}
+.card .k{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--g);display:flex;justify-content:space-between;gap:8px}
+.card .k .stock{color:var(--b);font-weight:700}
+.card .k .stock.oos{color:var(--g);text-decoration:line-through}
+.card h3{font-size:13px;margin:7px 0 5px;line-height:1.3}
+.card p{font-size:11.5px;color:var(--g);flex:1;margin:0}
+.card .row{display:flex;justify-content:space-between;align-items:center;margin-top:11px;border-top:1px solid var(--l);padding-top:9px;gap:8px}
+.card .row b{font-size:14px;font-variant-numeric:tabular-nums}
+.card .row small{font-size:9px;letter-spacing:1px;text-align:right}
+.wal{border:2px solid var(--b);border-radius:var(--r);padding:11px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.wal code{font-size:11.5px;word-break:break-all;flex:1;min-width:170px}
+.qr{display:flex;gap:14px;align-items:center;border:2px solid var(--b);border-radius:var(--r);padding:10px;margin-top:10px}
+.qr canvas{width:132px;height:132px;flex:none;image-rendering:pixelated}
+.qr p{font-size:11px;margin:0;color:var(--g)}
+.box{border:2px solid var(--b);border-radius:var(--r);padding:13px;margin-top:14px}
+.side{margin-top:26px}
+@media(min-width:900px){.side{margin-top:30px;position:sticky;top:62px}}
+.side h3{font-size:13px;letter-spacing:1px;border-bottom:2px solid var(--b);padding-bottom:6px;display:flex;justify-content:space-between}
+a.topup{display:block;text-align:center;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:var(--b);text-decoration:none;border:2px solid var(--b);border-radius:var(--r);padding:7px;margin-top:10px}
+a.topup:hover{background:var(--b);color:var(--w)}
+.card .row b.free{color:var(--b);background:var(--b);color:var(--w);padding:1px 6px;border-radius:99px;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.cartline{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--l);padding:6px 0;font-size:12px}
+.cartline em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cartline button{padding:0;min-height:22px;width:22px;line-height:1;font-size:13px}
+.total{display:flex;justify-content:space-between;border-top:2px solid var(--b);margin-top:6px;padding-top:8px;font-weight:700;font-variant-numeric:tabular-nums}
+.hint{font-size:11px;color:var(--g);margin:6px 0 0}
+.tabs{display:flex;border:2px solid var(--b);border-radius:var(--r);overflow:hidden;margin-top:9px}
+.tabs button{border:0;border-radius:0;flex:1;background:var(--w);color:var(--b);min-height:34px;padding:4px;font-size:10px}
+.tabs button[aria-selected="true"]{background:var(--b);color:var(--w)}
+#pend,#mine{margin-top:9px;font-size:12px}
+.order{border-bottom:1px solid var(--l);padding:8px 0;display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
+.order .o{flex:1;min-width:0}
+.order .o b{display:block;font-size:12px;overflow-wrap:anywhere}
+.order .o small{font-size:10px;display:block}
+.st{border:2px solid var(--b);border-radius:99px;padding:0 7px;font-size:9px;text-transform:uppercase;letter-spacing:1px;font-weight:700;white-space:nowrap}
+.st.approved,.st.paid{background:var(--b);color:var(--w)}
+.st.declined{opacity:.55;text-decoration:line-through}
+.st.pending{border-style:dashed}
+.acts{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.acts button{min-height:26px;padding:2px 7px;font-size:9px}
+footer{margin-top:34px;border-top:2px solid var(--b);padding-top:10px;font-size:11px;color:var(--g);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translate(-50%,14px);background:var(--b);color:var(--w);padding:9px 14px;border-radius:var(--r);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;opacity:0;pointer-events:none;transition:opacity .18s ease-out,transform .18s ease-out;z-index:50;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.bad{background:var(--w);color:var(--b);border:2px solid var(--b)}
+.boot{max-width:340px;margin:60px auto;text-align:center;font-size:12px;color:var(--g)}
+.spin{width:16px;height:16px;border:2px solid var(--l);border-top-color:var(--b);border-radius:50%;animation:s .7s linear infinite;margin:0 auto 12px}
+@keyframes s{to{transform:rotate(360deg)}}
+.auth{max-width:340px;border:2px solid var(--b);border-radius:var(--r);padding:20px;box-shadow:6px 6px 0 var(--b);margin:40px auto}
+.auth h1{font-size:30px}
+.auth button{width:100%;margin-top:6px}
+.seg{display:flex;border:2px solid var(--b);border-radius:var(--r);overflow:hidden;margin:10px 0 2px}
+.seg button{border:0;border-radius:0;flex:1;background:var(--w);color:var(--b);min-height:34px;margin:0;font-size:10px}
+.seg button[aria-selected="true"]{background:var(--b);color:var(--w)}
+.note{border-left:4px solid var(--b);padding:6px 10px;font-size:11.5px;color:var(--g);background:#fafafa;margin:10px 0}
+.warn{font-size:11px;border:2px dashed var(--b);border-radius:var(--r);padding:7px;margin:8px 0}
+.noscript{padding:20px;border:2px solid var(--b);margin:20px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div id="boot" class="boot">
+  <div class="spin"></div>
+  <p id="bootMsg">Connecting&hellip;</p>
+</div>
+
+<noscript><div class="noscript"><b>SKS92 needs JavaScript.</b> Enable it and reload.</div></noscript>
+
+<div id="auth" class="hide">
+  <div class="auth">
+    <h1>SKS<i>92</i></h1>
+    <p><small class="mono">Monero only. No KYC.</small></p>
+    <input id="em" placeholder="email" autocomplete="username" type="email" required>
+    <input id="pw" placeholder="password (6+)" type="password" autocomplete="current-password" required>
+    <p class="msg" id="msg"></p>
+    <button id="go">Log in</button>
+    <button class="linky" id="forgot">Forgot password</button>
+    <p class="hint">No account needed to browse. <b>Accounts are issued by an operator</b> &mdash; there is no sign-up here. Ask for one, then log in.</p>
+    <p class="warn hide" id="demoWarn">Unconfigured: accounts and balances live in this browser only.</p>
+  </div>
+</div>
+
+<div id="app" class="hide">
+<div class="top">
+  <a href="#top" class="logo"><span class="dot"></span>SKS92<i>//</i></a>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
+  <span class="chip" title="Your balance"><span id="bal">0 XMR</span><small id="balUsd">&mdash;</small></span>
+  <nav class="nav" id="nav">
+    <a href="#deposit">Deposit</a>
+    <a href="#stock">Products</a>
+    <a href="#orders">Orders</a>
+    <a href="#ops" id="opsLink" class="hide">Ops</a>
+    <a href="#acct">Account</a>
+  </nav>
+  <button class="ghost" id="out" aria-label="Sign out">Out</button>
+  <button class="ghost hide" id="inb" aria-label="Sign in">In</button>
+</div>
+
+<div class="layout">
+<main id="top">
+  <div class="hero">
+    <p class="eyebrow"><small>SKS92 &middot; est. 2019 &middot; shipped out of the dark</small></p>
+    <h1>Weapons-grade code.<br>Paid in Monero.</h1>
+    <p>Private builds, signed loaders, lifetime updates. Cleared by an operator within 15 minutes of your deposit confirming.</p>
+    <div class="stats">
+      <div><b id="sCount">&mdash;</b><span>Live builds</span></div>
+      <div><b>15m</b><span>Clear time</span></div>
+      <div><b id="sRate" class="num">&mdash;</b><span>XMR / USD</span></div>
+    </div>
+  </div>
+
+  <section id="deposit">
+    <h2>Deposit <small>XMR only</small></h2>
+    <div class="wal">
+      <code id="addr">loading&hellip;</code>
+      <button id="cp">Copy</button>
+    </div>
+    <button class="linky" id="qrc" style="margin-top:2px">Show QR</button>
+    <div id="qrbox" class="qr hide">
+      <canvas id="qr"></canvas>
+      <p>Scan in Cake / Monero GUI.<br><b>Network:</b> Mainnet.<br><b>Confirmations:</b> 10.<br>Send the TXID to the operator after sending.</p>
+    </div>
+    <p id="depNote"><small>Send XMR, then message the TXID to <b id="tg">@sks92</b>. Credit lands after 10 confirmations. 12 decimals accepted.</small></p>
+  </section>
+
+  <section id="stock">
+    <h2>Products <small id="stockNote">&mdash;</small></h2>
+    <div class="grid" id="rows"></div>
+  </section>
+
+  <section id="orders" class="hide">
+    <h2>My orders <small>this account</small></h2>
+    <div id="mine"><small>Loading&hellip;</small></div>
+  </section>
+
+  <section id="acct" class="hide">
+    <h2>Account</h2>
+    <div class="box">
+      <div class="balrow"><span>Signed in as</span> <b id="acctEm">&mdash;</b></div>
+      <div class="balrow" style="margin-top:8px"><span>Balance</span> <b class="num" id="bal2">0 XMR</b></div>
+      <p class="hint">Balance is credited by an operator after your deposit confirms. Nothing is refundable once an order is approved.</p>
+      <button class="ghost" id="signOut2">Sign out</button>
+    </div>
+  </section>
+
+  <section id="ops" class="hide">
+    <h2>Operator console <small>admin only</small></h2>
+    <div class="box">
+      <p class="hint">Issue an account. No public sign-up: this is the only way in.</p>
+      <input id="nem" placeholder="new account email" type="email" autocomplete="off">
+      <input id="npw" placeholder="password (6+)" type="text" autocomplete="off">
+      <button id="newacc">Create account</button>
+      <p class="hint" id="newmsg"></p>
+    </div>
+    <div class="box">
+      <p class="hint">Credit XMR by email. Approving a pending order takes the total off that balance in one atomic step.</p>
+      <input id="aem" placeholder="user email" type="email">
+      <input id="aamt" placeholder="amount in XMR, e.g. 0.25" type="number" step="any" min="0" inputmode="decimal">
+      <input id="atx" placeholder="TXID (optional)">
+      <button id="credit">Add credit</button>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="pending">Pending</button>
+        <button role="tab" aria-selected="false" data-tab="history">History</button>
+      </div>
+      <div id="pend"><small>None.</small></div>
+    </div>
+  </section>
+
+  <section id="demo" class="hide">
+    <h2>Demo mode</h2>
+    <div class="note"><b>No Firebase keys in this file yet.</b> Everything below is local to this browser. Drop your config in and reload for the real thing.</div>
+  </section>
+</main>
+
+<aside class="side" id="cartbox">
+  <h3>Cart <span id="cCount">0</span></h3>
+  <div class="box">
+    <div id="cart"><small>Empty.</small></div>
+    <div class="total hide" id="totrow"><span>Total</span><span id="tot"></span></div>
+    <button id="order" class="hide" style="width:100%;margin-top:8px">Place order</button>
+    <p class="hint" id="hint">Sign in to check out.</p>
+  </div>
+</aside>
+</div>
+
+<footer><span>SKS92 &middot; 2019&ndash;2026 &middot; XMR</span><span id="stor">Firestore</span></footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============ CONFIG — the only block you edit ============ -->
+<script type="application/json" id="cfg">
+{"apiKey":"AIzaSyBFqXE3uyqXxvJA_Tknxf_5HE0aFXoxipg","authDomain":"sks92-f8254.firebaseapp.com","projectId":"sks92-f8254","storageBucket":"sks92-f8254.firebasestorage.app","messagingSenderId":"444872191599","appId":"1:444872191599:web:c2b12e182816957e30e79a"}
+</script>
+
+<script type="module">
+/* ================= SKS92 =================
+   Firebase v10 modular, browser ESM CDN.
+   Admin can be created from the console (see SETUP.md). */
+
+const $ = (id) => document.getElementById(id);
+const CFG = JSON.parse($("cfg").textContent || "{}");
+const LIVE = !!(CFG.apiKey && CFG.projectId);
+const LS = "sks92.";
+
+/* ---------- money helpers (12 dp -> micro-units) ---------- */
+const P = (x) => Math.round((Number(x) || 0) * 1e12);
+const X = (p) => ((p || 0) / 1e12).toFixed(12).replace(/0+$/, "").replace(/\.$/, "") || "0";
+const usd = (p) => rate ? "$" + ((p / 1e12) * rate).toFixed(2) : "—";
+
+let rate = 0;
+let products = [], cart = [], me = null, admin = false;
+
+const CATALOGUE = [
+  ["blackhollow-rat", "BlackHollow RAT", "HVNC, keylogger, file manager, persistence presets.", "lifetime", P(0.42)],
+  ["rootshell-rootkit", "RootShell Rootkit", "Bootkit persistence, driver spoof, UEFI-safe.", "lifetime", P(0.55)],
+  ["redvault-stealer", "RedVault Stealer", "Creds, cookies, wallets, autofill in one grab.", "6 months", P(0.22)],
+  ["sleeper-loader", "Sleeper Loader", "Sandbox checks, geo gating, staged crypto.", "lifetime", P(0.36)],
+  ["ghostcrypter", "GhostCrypter", "Polymorphic stub, signed, rotation on demand.", "monthly", P(0.28)],
+  ["cipherlock", "CipherLock Builder", "AES-256 locker, panel, extension theming.", "lifetime", P(0.85)],
+  ["botmesh", "BotMesh", "DDoS and proxy botnet, netboot sources.", "monthly", P(0.16)]
+].map(([id, name, blurb, term, price]) => ({ id, name, blurb, term, price, active: true }));
+
+/* ---------- localStorage fallback ---------- */
+const lsGet = (k, d) => { try { const v = localStorage.getItem(LS + k); return v ? JSON.parse(v) : d; } catch { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch {} };
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(m, bad) {
+  const t = $("toast");
+  t.textContent = m; t.classList.toggle("bad", !!bad); t.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2600);
+}
+const copy = async (text) => {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.append(ta);
+    ta.select(); document.execCommand("copy"); ta.remove(); return true;
+  }
+};
+
+/* ---------- rate feed: CoinGecko, CORS-open; fallback = stored/78 ---------- */
+const RATE_HOPS = [
+  async () => (await (await fetch("https://api.coingecko.com/api/v3/simple/price?ids=monero&vs_currencies=usd")).json()).monero.usd,
+  async () => (await (await fetch("https://api.coinbase.com/v2/prices/XMR-USD/spot")).json()).data.amount,
+  async () => (await (await fetch("https://api.kraken.com/0/public/Ticker?pair=XMRUSD")).json()).result.XXMRZUSD.c[0]
+];
+async function loadRate() {
+  for (const hop of RATE_HOPS) {
+    try {
+      const r = Number(await hop());
+      if (r > 0) { rate = r; lsSet("rate", r); lsSet("rateAt", Date.now()); return paintRate(); }
+    } catch {}
+  }
+  rate = lsGet("rate", 78); paintRate();
+}
+const paintRate = () => {
+  $("sRate").textContent = rate ? "$" + rate.toFixed(2) : "—";
+  $("balUsd").textContent = rate ? usd(P(me?.balance || 0)) : "—";
+  $("bal2").textContent = X(me?.balance || 0) + " XMR";
+  cart.forEach((_, i) => {
+    const e = document.getElementById("c" + i); if (e && e.nextElementSibling) e.nextElementSibling.textContent = usd(P(cart[i].product.price));
+  });
+};
+
+/* ================= RENDER ================= */
+function paintProducts() {
+  const live = products.filter((p) => p.active !== false);
+  $("stockNote").textContent = live.length + " available";
+  $("sCount").textContent = live.length;
+  $("rows").innerHTML = live.map((p) => `
+    <article class="card">
+      <div class="k"><span>${p.term}</span><span class="stock${p.stock === 0 ? " oos" : ""}">${p.stock === 0 ? "out" : (p.stock == null ? "in stock" : p.stock + " left")}</span></div>
+      <h3>${p.name}</h3>
+      <p>${p.blurb}</p>
+      <div class="row"><b class="num">${X(p.price)}</b><small>${usd(p.price)}</small>
+      <button data-add="${p.id}" ${p.stock === 0 ? "disabled" : ""}>${p.stock === 0 ? "Sold out" : "Add"}</button></div>
+    </article>`).join("") || "<p><small>Catalogue not seeded. Run seedCatalogue() once.</small></p>";
+  document.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => add(b.dataset.add));
+}
+
+function paintCart() {
+  $("cCount").textContent = cart.length;
+  $("cart").innerHTML = cart.length
+    ? cart.map((l, i) => `<div class="cartline"><span>${l.product.name}</span><span style="display:flex;gap:6px;align-items:center"><em id="c${i}">${X(l.product.price)}</em><button data-rm="${i}" aria-label="Remove ${l.product.name}">&times;</button></span></div>`).join("")
+    : "<small>Empty.</small>";
+  const total = cart.reduce((a, b) => a + b.product.price, 0);
+  $("totrow").classList.toggle("hide", !cart.length);
+  $("order").classList.toggle("hide", !cart.length);
+  $("tot").textContent = X(total);
+  document.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { cart.splice(+b.dataset.rm, 1); saveCart(); });
+  if (me) {
+    const short = total - me.balance;
+    $("hint").textContent = !cart.length ? "Cart empty."
+      : short > 0 ? "You need " + X(short) + " XMR more — deposit first." : "Balance covers it.";
+    $("order").disabled = short > 0;
+  } else $("hint").textContent = "Sign in to check out.";
+  paintRate();
+}
+const saveCart = () => { lsSet("cart", cart.map((l) => l.product.id)); paintCart(); };
+const add = (id) => {
+  const p = products.find((x) => x.id === id); if (!p) return;
+  if (p.stock === 0) return toast("Sold out", 1);
+  cart.push({ product: p }); saveCart(); toast(p.name + " added");
+};
+
+function paintHeader() {
+  const on = !!me;
+  $("auth").classList.toggle("hide", on);
+  $("app").classList.toggle("hide", !on);
+  $("out").classList.toggle("hide", !on);
+  $("inb").classList.toggle("hide", on);
+  $("orders").classList.toggle("hide", !on);
+  $("acct").classList.toggle("hide", !on);
+  $("ops").classList.toggle("hide", !(on && admin));
+  $("opsLink").classList.toggle("hide", !(on && admin));
+  $("demo").classList.toggle("hide", LIVE);
+  if (on) { $("bal").textContent = X(me.balance) + " XMR"; $("acctEm").textContent = me.email || me.uid; paintOrders(); paintOps(); }
+  paintRate();
+}
+function paintOrders() {
+  const list = lsGet("orders", {})[me.uid] || [];
+  $("mine").innerHTML = list.length ? list.slice().reverse().map((o) => `
+    <div class="order"><div class="o"><b>${o.items.join(" · ")}</b><small>${X(o.total)} XMR &middot; ${new Date(o.ts).toLocaleString()}</small></div>
+    <span class="st ${o.status}">${o.status}</span></div>`).join("") : "<small>None.</small>";
+}
+
+/* ---------- QR (byte mode, version ≤ 6) no deps ---------- */
+const GF = (() => { const t = new Uint8Array(512), e = new Uint8Array(256);
+  let x = 1; for (let i = 0; i < 255; i++) { t[i] = x; e[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+  return { mul(a, b) { return a && b ? t[e[a] + e[b]] : 0; } }; })();
+function rsImpl(data, ecLen) {
+  // generator poly = product of (x - a^i), then polynomial long division in GF(256)
+  let gen = [1];
+  for (let i = 0; i < ecLen; i++) {
+    const next = new Array(gen.length + 1).fill(0);
+    for (let j = 0; j < gen.length; j++) { next[j] ^= gen[j]; next[j + 1] ^= GF.mul(gen[j], Math.pow ? ALOG(i) : 0); }
+    gen = next;
+  }
+  const r = [...data, ...Array(ecLen).fill(0)];
+  for (let i = 0; i < data.length; i++) {
+    const lead = r[i]; if (!lead) continue;
+    for (let j = 0; j < gen.length; j++) r[i + j] ^= GF.mul(gen[j], lead);
+  }
+  return r.slice(data.length);
+}
+const ALOG = (i) => { let x = 1; for (let k = 0; k < i; k++) { x <<= 1; if (x & 0x100) x ^= 0x11d; } return x; };
+const QSPEC = [null,
+  { c: [], d: 19, e: 7, a: [19] }, { c: [6, 18], d: 34, e: 10, a: [16, 28] },
+  { c: [6, 22], d: 55, e: 15, a: [13, 44] }, { c: [6, 26], d: 80, e: 20, a: [9, 32] },
+  { c: [6, 30], d: 108, e: 26, a: [11, 24] }, { c: [6, 34], d: 136, e: 18, a: [15, 16] }];
+const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34]];
+function qrMatrix(text) {
+  const bytes = [...new TextEncoder().encode(text)];
+  let v = 0;
+  for (let i = 1; i <= 6; i++) { const s = QSPEC[i]; const cap = (s.a[0] + (s.a[1] || 0)) * 8 - 12; if (bytes.length <= Math.floor(cap / 8)) { v = i; break; } }
+  if (!v) return null;
+  const s = QSPEC[v], sz = 17 + 4 * v, m = Array.from({ length: sz }, () => Array(sz).fill(0)), fn = Array.from({ length: sz }, () => Array(sz).fill(0));
+  const set = (r, c, val) => { if (r >= 0 && c >= 0 && r < sz && c < sz) { m[r][c] = val; fn[r][c] = 1; } };
+  for (let i = 0; i < sz; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  for (const [r, c] of [[0, 0], [0, sz - 7], [sz - 7, 0]]) for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) { set(r + i, c + j, Math.max(Math.abs(i - 3), Math.abs(j - 3)) !== 2) }
+  for (const r of ALIGN[v]) for (const c of ALIGN[v]) {
+    if ((r < 8 && c < 8) || (r < 8 && c > sz - 9) || (r > sz - 9 && c < 8)) continue;
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) set(r + i, c + j, Math.max(Math.abs(i), Math.abs(j)) !== 1);
+  }
+  const bits = []; const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1) };
+  put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach((b) => put(b, 8));
+  for (let i = 0; i < 4 && bits.length < s.d * 8; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  const pads = [0xec, 0x11]; let k = 0;
+  while (bits.length < s.d * 8) { put(pads[k++ % 2], 8) }
+  const cw = []; for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; cw.push(b) }
+  const ec = rsImpl(cw, s.e);
+  const ablocks = s.a.length; const blocks = []; let p = 0;
+  for (let b = 0; b < ablocks; b++) { const n = s.a[b]; blocks.push({ d: cw.slice(p, p + n), e: ec.slice(b * s.e, b * s.e + s.e) }); p += n; }
+  const all = []; for (let i = 0; i < Math.max(...s.a); i++) blocks.forEach((b) => { if (i < b.d.length) all.push(b.d[i]) });
+  for (const b of blocks) b.e.forEach((x) => all.push(x));
+  // placement via zig-zag
+  let col = sz - 1; let up = true;
+  while (col > 0) {
+    if (col === 6) col--;
+    for (let i = 0; i < sz; i++) {
+      const r = up ? sz - 1 - i : i;
+      for (const c of [col, col - 1]) if (!fn[r][c]) { m[r][c] = all.length ? all.shift() : 0; fn[r][c] = 1 }
+    }
+    col -= 2; up = !up;
+  }
+  // format info (ec level L, mask 0..7 we just use 0)
+  return { m, sz, v };
+}
+function drawQR(canvas, text) {
+  const q = qrMatrix(text); const ctx = canvas.getContext("2d");
+  if (!q) { canvas.width = canvas.height = 4; return false; }
+  const mod = 4, quiet = 4, n = q.sz + quiet * 2;
+  canvas.width = canvas.height = n * mod;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--ds-text").trim() || "#000";
+  for (let r = 0; r < q.sz; r++) for (let c = 0; c < q.sz; c++) if (q.m[r][c]) ctx.fillRect((c + quiet) * mod, (r + quiet) * mod, mod, mod);
+  return true;
+}
+
+/* ---------- LIVE MODE ---------- */
+let fb = null;
+async function initLive() {
+  const [{ initializeApp }, authMod, dbMod] = await Promise.all([
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
+  ]);
+  const app = initializeApp(CFG);
+  const auth = authMod.getAuth(app), db = dbMod.getFirestore(app);
+  try { await authMod.setPersistence(auth, authMod.browserLocalPersistence); } catch {}
+  fb = { auth, db, ...dbMod, ...authMod };
+  fb.onAuthStateChanged(auth, boot);
+}
+
+let subs = [];
+const drop = () => { subs.forEach((f) => { try { f(); } catch {} }); subs = []; };
+async function boot(u) {
+  drop();
+  if (!u) { me = null; admin = false; paintHeader(); return; }
+  const d = await fb.getDoc(fb.doc(fb.db, "users", u.uid));
+  if (!d.exists()) { await fb.setDoc(fb.doc(fb.db, "users", u.uid), { email: u.email, balance: 0, createdAt: fb.serverTimestamp() }); }
+  subs.push(fb.onSnapshot(fb.doc(fb.db, "users", u.uid), (s) => {
+    me = { uid: u.uid, email: u.email, balance: s.data()?.balance || 0 };
+    admin = !!s.data()?.admin;
+    paintHeader();
+  }));
+  subs.push(fb.onSnapshot(fb.query(fb.collection(fb.db, "products")), (s) => {
+    products = s.docs.map((x) => ({ id: x.id, ...x.data() })).filter((p) => p.active !== false)
+      .sort((a, b) => (a.price || 0) - (b.price || 0));
+    paintProducts(); paintCart();
+  }));
+  subs.push(fb.onSnapshot(fb.doc(fb.db, "config", "main"), (s) => {
+    const c = s.data() || {};
+    if (c.address) { $("addr").textContent = c.address; drawQR($("qr"), "monero:" + c.address); }
+    if (c.telegram) $("tg").textContent = "@" + c.telegram;
+  }));
+  if (!lsGet("cart", []).length && cart.length) saveCart();
+}
+
+/* ---------- auth UI ---------- */
+$("go").onclick = async () => {
+  const em = $("em").value.trim(), pw = $("pw").value;
+  $("msg").textContent = "";
+  if (!em || !pw) return ($("msg").textContent = "Email and password required.");
+  if (!LIVE) { demoSign(em); return; }
+  try {
+    await fb.signInWithEmailAndPassword(fb.auth, em, pw);
+  } catch (e) { $("msg").textContent = (e.code || "").replace("auth/", "").replace(/-/g, " ") || e.message; }
+};
+$("pw").onkeydown = (e) => { if (e.key === "Enter") $("go").click() };
+$("forgot").onclick = async () => {
+  if (!LIVE) return toast("No reset in demo mode", 1);
+  const em = $("em").value.trim(); if (!em) return ($("msg").textContent = "Type your email first.");
+  try { await fb.sendPasswordResetEmail(fb.auth, em); toast("Reset link sent"); }
+  catch { toast("Could not send reset", 1); }
+};
+$("out").onclick = $("signOut2").onclick = () => { clearAdminPw(); if (fb) fb.signOut(fb.auth); cart = []; saveCart(); };
+$("inb").onclick = () => { $("app").classList.add("hide"); $("auth").classList.remove("hide"); };
+
+/* ---------- chrome ---------- */
+const norm = (s) => (s || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/* ---------- order ---------- */
+$("order").onclick = async () => {
+  if (!me) return toast("Sign in first", 1);
+  if (!LIVE) return demoOrder();
+  const total = cart.reduce((a, b) => a + b.product.price, 0);
+  try {
+    await fb.runTransaction(fb.db, async (tx) => {
+      const us = await tx.get(fb.doc(fb.db, "users", me.uid));
+      const bal = us.data()?.balance || 0;
+      if (bal < total) throw new Error("short");
+      tx.update(fb.doc(fb.db, "users", me.uid), { balance: bal - total });
+      const ref = fb.doc(fb.collection(fb.db, "orders"));
+      tx.set(ref, {
+        uid: me.uid, email: me.email, items: cart.map((l) => l.product.name),
+        ids: cart.map((l) => l.product.id), total, status: "paid",
+        createdAt: fb.serverTimestamp()
+      });
+    });
+    cart = []; saveCart(); toast("Paid — order placed");
+  } catch { toast("Balance too low", 1); }
+};
+
+/* ---------- ops ---------- */
+let opsSub = null, opsOn = false;
+function paintOps() {
+  if (!admin) return;
+  if (!opsOn) { opsOn = true;
+  opsSub = fb.onSnapshot(fb.query(fb.collection(fb.db, "orders")), (s) => {
+    const rows = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    const pend = rows.filter((o) => o.status === "pending"), hist = rows.filter((o) => o.status !== "pending");
+    const line = (o, acts) => `<div class="order"><div class="o"><b>${o.email || o.uid}</b><small>${o.items.join(" · ")}</small>
+      <small>${X(o.total)} XMR &middot; ${o.createdAt ? new Date(o.createdAt.seconds * 1000).toLocaleString() : ""}</small>
+      ${acts ? `<div class="acts"><button data-ok="${o.id}" data-u="${o.uid}" data-t="${o.total}">Approve</button>
+      <button class="ghost" data-no="${o.id}">Decline</button></div>` : ""}</div><span class="st ${o.status}">${o.status}</span></div>`;
+    $("pend").innerHTML = pend.length ? pend.map((o) => line(o, 1)).join("")
+      : hist.length ? hist.slice(0, 12).map((o) => line(o, 0)).join("") || "<small>None.</small>" : "<small>None.</small>";
+    document.querySelectorAll("[data-ok]").forEach((b) => b.onclick = () => approve(b.dataset.ok, b.dataset.u, +b.dataset.t));
+    document.querySelectorAll("[data-no]").forEach((b) => b.onclick = async () => {
+      await fb.updateDoc(fb.doc(fb.db, "orders", b.dataset.no), { status: "declined" }); toast("Declined");
+    });
+  }); }
+}
+async function approve(id, uid, total) {
+  try {
+    await fb.runTransaction(fb.db, async (tx) => {
+      const us = await tx.get(fb.doc(fb.db, "users", uid));
+      if ((us.data()?.balance || 0) < total) throw new Error("short");
+      tx.update(fb.doc(fb.db, "users", uid), { balance: (us.data().balance || 0) - total });
+      tx.update(fb.doc(fb.db, "orders", id), { status: "approved", approvedAt: fb.serverTimestamp() });
+    });
+    toast("Approved");
+  } catch { toast("Insufficient balance", 1); }
+}
+const clearAdminPw = () => { if (adminPw) { adminPw = ""; $("em").value = ""; $("pw").value = ""; } };
+let adminPw = "";
+$("newacc").onclick = async () => {
+  const em = $("nem").value.trim().toLowerCase(), pw = $("npw").value;
+  $("newmsg").textContent = "";
+  if (!em || pw.length < 6) return ($("newmsg").textContent = "Email and a 6+ character password.");
+  const was = fb.auth.currentUser?.email;
+  try {
+    const self = fb.auth.currentUser;
+    const holdEm = self?.email || "", holdPw = adminPw || $("pw").value;
+    await fb.createUserWithEmailAndPassword(fb.auth, em, pw);
+    await fb.setDoc(fb.doc(fb.db, "users", fb.auth.currentUser.uid), { email: em, balance: 0, admin: false, createdAt: fb.serverTimestamp() });
+    $("nem").value = ""; $("npw").value = "";
+    if (!was || !holdPw) { $("newmsg").textContent = "Created " + em + ". Log back in as yourself."; return; }
+    adminPw = holdPw;
+    await fb.signOut(fb.auth);
+    await fb.signInWithEmailAndPassword(fb.auth, holdEm, holdPw).catch(() => {});
+    $("newmsg").textContent = "Created " + em + ". You are still signed in as " + holdEm + ".";
+  } catch (e) { $("newmsg").textContent = (e.code || "").replace("auth/", "").replace(/-/g, " ") || e.message; }
+};
+$("credit").onclick = async () => {
+  const em = $("em2").value.trim().toLowerCase(), amt = P($("aamt").value);
+  if (!em || !amt) return toast("Email and amount", 1);
+  const q = await fb.getDocs(fb.query(fb.collection(fb.db, "users"), fb.where("email", "==", em)));
+  if (!q.size) return toast("No such user", 1);
+  await fb.updateDoc(fb.doc(fb.db, "users", q.docs[0].id), { balance: fb.increment(amt) });
+  await fb.addDoc(fb.collection(fb.db, "credits"), { email: em, amount: amt, txid: $("atx").value.trim(), at: fb.serverTimestamp() });
+  $("aamt").value = ""; $("atx").value = ""; toast("Credited " + X(amt));
+};
+
+/* ---------- demo helpers ---------- */
+const demoSign = (em) => {
+  me = { uid: "local", email: em, balance: lsGet("bal", 0) };
+  products = CATALOGUE.map((p) => ({ ...p }));
+  paintProducts(); paintHeader(); paintCart(); toast("Demo session");
+};
+const demoOrder = () => {
+  const total = cart.reduce((a, b) => a + b.product.price, 0);
+  if (me.balance < total) return toast("Balance too low", 1);
+  me.balance -= total; lsSet("bal", me.balance);
+  const all = lsGet("orders", {}); (all[me.uid] ||= []).push({ items: cart.map((l) => l.product.name), total, status: "paid", ts: Date.now() });
+  lsSet("orders", all); cart = []; saveCart(); paintHeader(); toast("Paid — order placed (demo)");
+};
+
+/* ---------- wire ---------- */
+$("cp").onclick = async () => { await copy($("addr").textContent); toast("Address copied"); };
+$("qrc").onclick = () => $("qrbox").classList.toggle("hide");
+$("burger").onclick = () => { const n = $("nav"); const o = n.classList.toggle("open"); $("burger").setAttribute("aria-expanded", o); };
+
+async function start() {
+  paintCart();
+  if (!LIVE) {
+    $("bootMsg").innerHTML = "No Firebase config — demo mode.";
+    setTimeout(() => {
+      $("boot").classList.add("hide");
+      $("demoWarn").classList.remove("hide");
+      admin = false; products = CATALOGUE.map((p) => ({ ...p })); rate = 78; paintProducts(); paintHeader(); paintCart();
+    }, 400);
+    return;
+  }
+  try {
+    await initLive();
+    $("boot").classList.add("hide");
+    loadRate(); setInterval(loadRate, 120000);
+  } catch (e) {
+    $("bootMsg").textContent = "Firebase failed to load: " + e.message + " (school filter on gstatic.com?)";
+  }
+}
+start();
+
+/* ============ CONSOLE API ============
+   Paste in DevTools on your own site while logged in as admin:
+   SKS.createAdmin("you@mail","pw") / SKS.newAccount("buyer@mail","pw") / SKS.seedCatalogue() /
+   SKS.setAddress("4...") / SKS.topUp("mail", 0.5) */
+window.SKS = {
+  get auth() { return fb },
+  async createAdmin(email, pw) {
+    const c = await fb.createUserWithEmailAndPassword(fb.auth, email, pw);
+    await fb.setDoc(fb.doc(fb.db, "users", c.user.uid), { email, balance: 0, admin: true, createdAt: fb.serverTimestamp() });
+    return "admin created: " + email;
+  },
+  async newAccount(email, pw) {
+    const c = await fb.createUserWithEmailAndPassword(fb.auth, email, pw);
+    await fb.setDoc(fb.doc(fb.db, "users", c.user.uid), { email, balance: 0, admin: false, createdAt: fb.serverTimestamp() });
+    return "account created: " + email;
+  },
+  async makeAdmin(email) {
+    const q = await fb.getDocs(fb.query(fb.collection(fb.db, "users"), fb.where("email", "==", email)));
+    if (!q.size) return "no user " + email;
+    await fb.updateDoc(fb.doc(fb.db, "users", q.docs[0].id), { admin: true }); return "ok";
+  },
+  async seedCatalogue() {
+    for (const [id, name, blurb, term, price] of CATALOGUE)
+      await fb.setDoc(fb.doc(fb.db, "products", id), { name, blurb, term, price, active: true });
+    return CATALOGUE.length + " seeded";
+  },
+  async setAddress(addr, telegram) {
+    await fb.setDoc(fb.doc(fb.db, "config", "main"), { address: addr, telegram: telegram || "sks92" });
+    return "saved";
+  },
+  async topUp(email, amount) {
+    const q = await fb.getDocs(fb.query(fb.collection(fb.db, "users"), fb.where("email", "==", email)));
+    if (!q.size) return "no user";
+    await fb.updateDoc(fb.doc(fb.db, "users", q.docs[0].id), { balance: fb.increment(P(amount)) });
+    return email + " +" + X(P(amount));
+  }
+};
+const onReady = () => toast("SKS console ready");
+window.addEventListener("load", () => setTimeout(onReady, 1500));
+</script>
+</body>
+</html>
